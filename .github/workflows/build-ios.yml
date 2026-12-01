@@ -32,8 +32,8 @@ jobs:
       - name: Build Unsigned IPA
         run: |
           cd ios
-          # 跳过签名，产出未签名 IPA
-          xcodebuild -workspace XStreaming.xcworkspace -scheme XStreaming -configuration Release -sdk iphoneos -derivedDataPath ./build CODE_SIGNING_ALLOWED=NO
+          # 关键修复：通过宏定义重新启用被移除的 char_traits 特性
+          xcodebuild -workspace XStreaming.xcworkspace -scheme XStreaming -configuration Release -sdk iphoneos -derivedDataPath ./build CODE_SIGNING_ALLOWED=NO GCC_PREPROCESSOR_DEFINITIONS='$(inherited) _LIBCPP_ENABLE_CXX20_REMOVED_CHAR_TRAITS_SPECIALIZATIONS=0'
 
           # 将编译好的 .app 打包成 .ipa
           mkdir -p ./build/Payload
