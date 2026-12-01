@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest # 使用 GitHub 免费提供的 macOS 环境
+    runs-on: macos-15 # 使用 GitHub 免费提供的 macOS 环境
     steps:
       - name: Checkout
         uses: actions/checkout@v4
