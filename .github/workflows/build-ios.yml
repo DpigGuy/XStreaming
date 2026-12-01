@@ -1,8 +1,7 @@
 name: Build XStreaming iOS Unsigned IPA
+
 on:
-  workflow_dispatch: # 支持手动点击按钮触发
-  push:
-    branches: [ ios ] # 推送到 ios 分支时自动触发
+  workflow_dispatch:
 
 jobs:
   build:
@@ -29,16 +28,27 @@ jobs:
       - name: Install Pods
         run: cd ios && pod install
 
-      # ================= 新增的步骤 =================
       - name: Bundle JS
         run: |
-          npx react-native bundle --entry-file index.js --platform ios --dev false --bundle-output ios/main.jsbundle --assets-dest ios
-      # ==============================================
+          mkdir -p ios/bundle
+          npx react-native bundle \
+            --entry-file index.js \
+            --platform ios \
+            --dev false \
+            --bundle-output ios/bundle/main.jsbundle \
+            --assets-dest ios/bundle
 
       - name: Build Unsigned IPA
         run: |
           cd ios
-          xcodebuild -workspace XStreaming.xcworkspace -scheme XStreaming -configuration Release -sdk iphoneos -derivedDataPath ./build CODE_SIGNING_ALLOWED=NO GCC_PREPROCESSOR_DEFINITIONS='$(inherited) _LIBCPP_ENABLE_CXX20_REMOVED_CHAR_TRAITS_SPECIALIZATIONS=0'
+          xcodebuild \
+            -workspace XStreaming.xcworkspace \
+            -scheme XStreaming \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath ./build \
+            CODE_SIGNING_ALLOWED=NO \
+            GCC_PREPROCESSOR_DEFINITIONS='$(inherited) _LIBCPP_ENABLE_CXX20_REMOVED_CHAR_TRAITS_SPECIALIZATIONS=0'
 
           mkdir -p ./build/Payload
           cp -r ./build/Build/Products/Release-iphoneos/XStreaming.app ./build/Payload/
