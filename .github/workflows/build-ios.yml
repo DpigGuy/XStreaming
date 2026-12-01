@@ -1,0 +1,43 @@
+name: Build XStreaming iOS Unsigned IPA
+on:
+  workflow_dispatch: # 支持手动点击按钮触发
+  push:
+    branches: [ ios ] # 推送到 ios 分支时自动触发
+
+jobs:
+  build:
+    runs-on: macos-latest # 使用 GitHub 免费提供的 macOS 环境
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ios
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: yarn install
+
+      - name: Install Pods
+        run: cd ios && pod install
+
+      - name: Build Unsigned IPA
+        run: |
+          cd ios
+          # 关键：CODE_SIGNING_ALLOWED=NO 跳过签名，产出未签名 IPA
+          xcodebuild -workspace XStreaming.xcworkspace -scheme XStreaming -configuration Release -sdk iphoneos -derivedDataPath ./build CODE_SIGNING_ALLOWED=NO
+
+          # 将编译好的 .app 打包成 .ipa
+          mkdir -p ./build/Payload
+          cp -r ./build/Build/Products/Release-iphoneos/XStreaming.app ./build/Payload/
+          cd ./build
+          zip -r XStreaming-unsigned.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: XStreaming-unsigned-ipa
+          path: ios/build/XStreaming-unsigned.ipa
