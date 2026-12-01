@@ -6,7 +6,8 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15-intel # 使用 GitHub 免费提供的 macOS 环境
+    # 指定 intel 架构的机器，避免 macos-latest 排队超时
+    runs-on: macos-15-intel 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -17,6 +18,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          # 关键修复：启用 corepack，让环境自动使用项目所需的 Yarn 4.2.2
+          corepack: true 
 
       - name: Install dependencies
         run: yarn install
@@ -27,7 +30,7 @@ jobs:
       - name: Build Unsigned IPA
         run: |
           cd ios
-          # 关键：CODE_SIGNING_ALLOWED=NO 跳过签名，产出未签名 IPA
+          # 跳过签名，产出未签名 IPA
           xcodebuild -workspace XStreaming.xcworkspace -scheme XStreaming -configuration Release -sdk iphoneos -derivedDataPath ./build CODE_SIGNING_ALLOWED=NO
 
           # 将编译好的 .app 打包成 .ipa
