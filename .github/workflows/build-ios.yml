@@ -2,6 +2,8 @@ name: Build XStreaming iOS Unsigned IPA
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ ios ]
 
 jobs:
   build:
