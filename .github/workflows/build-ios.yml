@@ -6,8 +6,7 @@ on:
 
 jobs:
   build:
-    # 指定 intel 架构的机器，避免 macos-latest 排队超时
-    runs-on: macos-15-intel 
+    runs-on: macos-15-intel # 指定 intel 架构机器，避免 macos-latest 排队超时
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -18,8 +17,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          # 关键修复：启用 corepack，让环境自动使用项目所需的 Yarn 4.2.2
-          corepack: true 
+
+      - name: Enable Corepack
+        run: |
+          corepack enable
+          corepack prepare yarn@4.2.2 --activate
 
       - name: Install dependencies
         run: yarn install
